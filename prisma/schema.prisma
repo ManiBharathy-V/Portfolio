@@ -12,29 +12,31 @@ datasource db {
 // --- Auth / Owner ---
 
 model User {
-  id            String   @id @default(cuid())
-  email         String   @unique
-  passwordHash  String
+  id            String    @id @default(cuid())
+  email         String    @unique
   name          String?
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  emailVerified Boolean   @default(false)
+  image         String?   @db.Text
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  sessions      Session[]
+  accounts      Account[]
 
-  // Better Auth session/account tables will be added here once we wire up auth
-  // (kept minimal for now — expanded in the auth phase)
+  @@map("user")
 }
 
 // --- Profile / Hero / About ---
 
 model Profile {
-  id              String   @id @default(cuid())
-  name            String
-  roleHeadline    String
-  valueProposition String  @db.Text
-  aboutSummary    String   @db.Text
-  heroImageUrl    String?
-  resumeUrl       String?
-  published       Boolean  @default(false)
-  updatedAt       DateTime @updatedAt
+  id               String   @id @default(cuid())
+  name             String
+  roleHeadline     String
+  valueProposition String   @db.Text
+  aboutSummary     String   @db.Text
+  heroImageUrl     String?
+  resumeUrl        String?
+  published        Boolean  @default(false)
+  updatedAt        DateTime @updatedAt
 }
 
 // --- Skills ---
@@ -50,14 +52,14 @@ model SkillCategory {
 }
 
 model Skill {
-  id          String        @id @default(cuid())
-  name        String
-  category    SkillCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
-  categoryId  String
-  sortOrder   Int           @default(0)
-  published   Boolean       @default(true)
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  id         String        @id @default(cuid())
+  name       String
+  category   SkillCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  categoryId String
+  sortOrder  Int           @default(0)
+  published  Boolean       @default(true)
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
 
   @@index([categoryId])
 }
@@ -65,40 +67,40 @@ model Skill {
 // --- Experience ---
 
 model Experience {
-  id            String    @id @default(cuid())
-  company       String
-  role          String
-  startDate     DateTime
-  endDate       DateTime?
-  isCurrent     Boolean   @default(false)
-  description   String    @db.Text
-  achievements  Json?     // array of strings, rendered as bullet points
-  sortOrder     Int       @default(0)
-  published     Boolean   @default(true)
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  id           String    @id @default(cuid())
+  company      String
+  role         String
+  startDate    DateTime
+  endDate      DateTime?
+  isCurrent    Boolean   @default(false)
+  description  String    @db.Text
+  achievements Json? // array of strings, rendered as bullet points
+  sortOrder    Int       @default(0)
+  published    Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 }
 
 // --- Projects / Case Studies ---
 
 model Project {
-  id            String   @id @default(cuid())
-  slug          String   @unique
-  title         String
-  summary       String   @db.Text
-  problem       String?  @db.Text
-  architecture  String?  @db.Text
-  implementation String? @db.Text
-  tradeoffs     String?  @db.Text
-  result        String?  @db.Text
-  techTags      Json?    // array of strings
-  links         Json?    // e.g. { repo: "...", demo: "..." }
-  imageUrl      String?
-  featured      Boolean  @default(false)
-  sortOrder     Int      @default(0)
-  published     Boolean  @default(false)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id             String   @id @default(cuid())
+  slug           String   @unique
+  title          String
+  summary        String   @db.Text
+  problem        String?  @db.Text
+  architecture   String?  @db.Text
+  implementation String?  @db.Text
+  tradeoffs      String?  @db.Text
+  result         String?  @db.Text
+  techTags       Json? // array of strings
+  links          Json? // e.g. { repo: "...", demo: "..." }
+  imageUrl       String?
+  featured       Boolean  @default(false)
+  sortOrder      Int      @default(0)
+  published      Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 }
 
 // --- Education ---
@@ -119,16 +121,16 @@ model Education {
 // --- Certifications vs Courses (explicitly distinguished per CLAUDE.md §4) ---
 
 model Credential {
-  id          String           @id @default(cuid())
-  title       String
-  type        CredentialType
-  issuer      String?
-  issueDate   DateTime?
-  url         String?
-  sortOrder   Int              @default(0)
-  published   Boolean          @default(true)
-  createdAt   DateTime         @default(now())
-  updatedAt   DateTime         @updatedAt
+  id        String         @id @default(cuid())
+  title     String
+  type      CredentialType
+  issuer    String?
+  issueDate DateTime?
+  url       String?
+  sortOrder Int            @default(0)
+  published Boolean        @default(true)
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
 }
 
 enum CredentialType {
@@ -140,11 +142,59 @@ enum CredentialType {
 
 model ContactLink {
   id        String   @id @default(cuid())
-  label     String   // e.g. "LinkedIn", "Email", "GitHub"
+  label     String // e.g. "LinkedIn", "Email", "GitHub"
   url       String
-  icon      String?  // icon identifier, e.g. lucide icon name
+  icon      String? // icon identifier, e.g. lucide icon name
   sortOrder Int      @default(0)
   published Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?  @db.Text
+  userAgent String?  @db.Text
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([token])
+  @@index([userId(length: 191)])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String    @db.Text
+  providerId            String    @db.Text
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?   @db.Text
+  refreshToken          String?   @db.Text
+  idToken               String?   @db.Text
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?   @db.Text
+  password              String?   @db.Text
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId(length: 191)])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String   @db.Text
+  value      String   @db.Text
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier(length: 191)])
+  @@map("verification")
 }
