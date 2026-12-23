@@ -1,0 +1,150 @@
+// prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+// --- Auth / Owner ---
+
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  passwordHash  String
+  name          String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // Better Auth session/account tables will be added here once we wire up auth
+  // (kept minimal for now — expanded in the auth phase)
+}
+
+// --- Profile / Hero / About ---
+
+model Profile {
+  id              String   @id @default(cuid())
+  name            String
+  roleHeadline    String
+  valueProposition String  @db.Text
+  aboutSummary    String   @db.Text
+  heroImageUrl    String?
+  resumeUrl       String?
+  published       Boolean  @default(false)
+  updatedAt       DateTime @updatedAt
+}
+
+// --- Skills ---
+
+model SkillCategory {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  sortOrder Int      @default(0)
+  published Boolean  @default(true)
+  skills    Skill[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Skill {
+  id          String        @id @default(cuid())
+  name        String
+  category    SkillCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  categoryId  String
+  sortOrder   Int           @default(0)
+  published   Boolean       @default(true)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([categoryId])
+}
+
+// --- Experience ---
+
+model Experience {
+  id            String    @id @default(cuid())
+  company       String
+  role          String
+  startDate     DateTime
+  endDate       DateTime?
+  isCurrent     Boolean   @default(false)
+  description   String    @db.Text
+  achievements  Json?     // array of strings, rendered as bullet points
+  sortOrder     Int       @default(0)
+  published     Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+// --- Projects / Case Studies ---
+
+model Project {
+  id            String   @id @default(cuid())
+  slug          String   @unique
+  title         String
+  summary       String   @db.Text
+  problem       String?  @db.Text
+  architecture  String?  @db.Text
+  implementation String? @db.Text
+  tradeoffs     String?  @db.Text
+  result        String?  @db.Text
+  techTags      Json?    // array of strings
+  links         Json?    // e.g. { repo: "...", demo: "..." }
+  imageUrl      String?
+  featured      Boolean  @default(false)
+  sortOrder     Int      @default(0)
+  published     Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+// --- Education ---
+
+model Education {
+  id          String    @id @default(cuid())
+  institution String
+  degree      String
+  startDate   DateTime
+  endDate     DateTime?
+  grade       String?
+  sortOrder   Int       @default(0)
+  published   Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+// --- Certifications vs Courses (explicitly distinguished per CLAUDE.md §4) ---
+
+model Credential {
+  id          String           @id @default(cuid())
+  title       String
+  type        CredentialType
+  issuer      String?
+  issueDate   DateTime?
+  url         String?
+  sortOrder   Int              @default(0)
+  published   Boolean          @default(true)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+}
+
+enum CredentialType {
+  CERTIFICATION
+  COURSE
+}
+
+// --- Contact / Social Links ---
+
+model ContactLink {
+  id        String   @id @default(cuid())
+  label     String   // e.g. "LinkedIn", "Email", "GitHub"
+  url       String
+  icon      String?  // icon identifier, e.g. lucide icon name
+  sortOrder Int      @default(0)
+  published Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
