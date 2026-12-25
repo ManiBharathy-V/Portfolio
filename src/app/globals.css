@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-sans), ui-sans-serif, sans-serif;
+  --font-display: var(--font-display), ui-sans-serif, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, monospace;
+
+  --color-paper: #f7f7f5;
+  --color-ink: #1b2430;
+  --color-slate: #4a5a68;
+  --color-signal-blue: #2b6cb0;
+  --color-signal-amber: #c98a2b;
+  --color-line: #d8dbe0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-signal-blue);
+  outline-offset: 2px;
+}
+
+::selection {
+  background-color: var(--color-signal-blue);
+  color: var(--color-paper);
+}
