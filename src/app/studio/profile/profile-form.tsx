@@ -11,6 +11,7 @@ type Profile = {
   heroImageUrl: string | null;
   resumeUrl: string | null;
   published: boolean;
+  availabilityStatus: string | null
 } | null;
 
 const initialState: ProfileFormState = {};
@@ -70,6 +71,15 @@ export function ProfileForm({ profile }: { profile: Profile }) {
         <label htmlFor="resumeUrl">Resume URL</label>
         <input id="resumeUrl" name="resumeUrl" defaultValue={profile?.resumeUrl ?? ""} />
         {state.errors?.resumeUrl && <p role="alert">{state.errors.resumeUrl[0]}</p>}
+      </div>
+      <div>
+        <label htmlFor="availabilityStatus">Availability Status</label>
+        <input
+          id="availabilityStatus"
+          name="availabilityStatus"
+          placeholder="Available immediately"
+          defaultValue={profile?.availabilityStatus ?? ""}
+        />
       </div>
       <div>
         <label htmlFor="published">

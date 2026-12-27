@@ -12,6 +12,7 @@ export type ProfileFormState = {
 };
 
 export async function updateProfile(
+  
   _prevState: ProfileFormState,
   formData: FormData
 ): Promise<ProfileFormState> {
@@ -28,6 +29,7 @@ export async function updateProfile(
     heroImageUrl: formData.get("heroImageUrl") || "",
     resumeUrl: formData.get("resumeUrl") || "",
     published: formData.get("published") === "on",
+    availabilityStatus: formData.get("availabilityStatus") || "",
   };
 
   const parsed = profileSchema.safeParse(raw);

@@ -7,6 +7,7 @@ export const profileSchema = z.object({
   aboutSummary: z.string().min(1, "About summary is required"),
   heroImageUrl: z.string().url().optional().or(z.literal("")),
   resumeUrl: z.string().url().optional().or(z.literal("")),
+  availabilityStatus: z.string().max(100).optional().or(z.literal("")),
   published: z.boolean(),
 });
 

@@ -35,6 +35,7 @@ model Profile {
   aboutSummary     String   @db.Text
   heroImageUrl     String?
   resumeUrl        String?
+  availabilityStatus String? // e.g. "Available immediately", "Open to opportunities"
   published        Boolean  @default(false)
   updatedAt        DateTime @updatedAt
 }
