@@ -2,7 +2,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { AddEducationForm, DeleteButton, MoveButtons } from "./education-ui";
+import { AddEducationForm, EducationListItem } from "./education-ui";
 
 export const instant = false;
 
@@ -16,14 +16,14 @@ export default async function EducationAdminPage() {
     <main>
       <h1>Education</h1>
       <AddEducationForm />
-      <ul>
+      <ul className="mt-6 divide-y divide-line">
         {items.map((item, i) => (
-          <li key={item.id}>
-            <strong>{item.degree}</strong> — {item.institution}
-            {item.grade && <span> ({item.grade})</span>}
-            <MoveButtons id={item.id} disableUp={i === 0} disableDown={i === items.length - 1} />
-            <DeleteButton id={item.id} />
-          </li>
+          <EducationListItem
+            key={item.id}
+            item={item}
+            disableUp={i === 0}
+            disableDown={i === items.length - 1}
+          />
         ))}
       </ul>
     </main>

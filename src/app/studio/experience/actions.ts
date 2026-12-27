@@ -76,3 +76,37 @@ export async function moveExperience(formData: FormData) {
   revalidatePath("/studio/experience");
   revalidatePath("/");
 }
+
+export async function updateExperience(
+  _prev: ExperienceFormState,
+  formData: FormData
+): Promise<ExperienceFormState> {
+  await requireOwner();
+
+  const id = formData.get("id") as string;
+  const parsed = experienceSchema.safeParse({
+    company: formData.get("company"),
+    role: formData.get("role"),
+    startDate: formData.get("startDate"),
+    endDate: formData.get("endDate") || "",
+    isCurrent: formData.get("isCurrent") === "on",
+    description: formData.get("description"),
+  });
+  if (!parsed.success) return { errors: parsed.error.flatten().fieldErrors };
+
+  await prisma.experience.update({
+    where: { id },
+    data: {
+      company: parsed.data.company,
+      role: parsed.data.role,
+      startDate: new Date(parsed.data.startDate),
+      endDate: parsed.data.endDate ? new Date(parsed.data.endDate) : null,
+      isCurrent: parsed.data.isCurrent,
+      description: parsed.data.description,
+    },
+  });
+
+  revalidatePath("/studio/experience");
+  revalidatePath("/");
+  return { success: true };
+}

@@ -120,3 +120,40 @@ export async function moveSkill(formData: FormData) {
   revalidatePath("/studio/skills");
   revalidatePath("/");
 }
+
+export async function updateCategory(
+  _prev: CategoryFormState,
+  formData: FormData
+): Promise<CategoryFormState> {
+  await requireOwner();
+  const id = formData.get("id") as string;
+
+  const parsed = skillCategorySchema.safeParse({ name: formData.get("name") });
+  if (!parsed.success) return { errors: parsed.error.flatten().fieldErrors };
+
+  await prisma.skillCategory.update({ where: { id }, data: { name: parsed.data.name } });
+
+  revalidatePath("/studio/skills");
+  revalidatePath("/");
+  return { success: true };
+}
+
+export async function updateSkill(
+  _prev: SkillFormState,
+  formData: FormData
+): Promise<SkillFormState> {
+  await requireOwner();
+  const id = formData.get("id") as string;
+
+  const parsed = skillSchema.safeParse({
+    name: formData.get("name"),
+    categoryId: formData.get("categoryId"),
+  });
+  if (!parsed.success) return { errors: parsed.error.flatten().fieldErrors };
+
+  await prisma.skill.update({ where: { id }, data: { name: parsed.data.name } });
+
+  revalidatePath("/studio/skills");
+  revalidatePath("/");
+  return { success: true };
+}

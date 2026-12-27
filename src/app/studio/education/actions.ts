@@ -74,3 +74,35 @@ export async function moveEducation(formData: FormData) {
   revalidatePath("/studio/education");
   revalidatePath("/");
 }
+
+export async function updateEducation(
+  _prev: EducationFormState,
+  formData: FormData
+): Promise<EducationFormState> {
+  await requireOwner();
+
+  const id = formData.get("id") as string;
+  const parsed = educationSchema.safeParse({
+    institution: formData.get("institution"),
+    degree: formData.get("degree"),
+    startDate: formData.get("startDate"),
+    endDate: formData.get("endDate") || "",
+    grade: formData.get("grade") || "",
+  });
+  if (!parsed.success) return { errors: parsed.error.flatten().fieldErrors };
+
+  await prisma.education.update({
+    where: { id },
+    data: {
+      institution: parsed.data.institution,
+      degree: parsed.data.degree,
+      startDate: new Date(parsed.data.startDate),
+      endDate: parsed.data.endDate ? new Date(parsed.data.endDate) : null,
+      grade: parsed.data.grade || null,
+    },
+  });
+
+  revalidatePath("/studio/education");
+  revalidatePath("/");
+  return { success: true };
+}

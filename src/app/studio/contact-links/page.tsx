@@ -2,7 +2,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { AddContactLinkForm, DeleteButton } from "./contact-links-ui";
+import { AddContactLinkForm, ContactLinkListItem } from "./contact-links-ui";
 
 export const instant = false;
 
@@ -16,12 +16,9 @@ export default async function ContactLinksAdminPage() {
     <main>
       <h1>Contact Links</h1>
       <AddContactLinkForm />
-      <ul>
+      <ul className="mt-6 divide-y divide-line">
         {items.map((item) => (
-          <li key={item.id}>
-            {item.label}: {item.url}
-            <DeleteButton id={item.id} />
-          </li>
+          <ContactLinkListItem key={item.id} item={item} />
         ))}
       </ul>
     </main>

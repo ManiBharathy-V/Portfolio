@@ -110,3 +110,30 @@ export async function moveProject(formData: FormData) {
   revalidatePath("/studio/projects");
   revalidatePath("/");
 }
+
+export async function updateProject(
+  _prev: ProjectFormState,
+  formData: FormData
+): Promise<ProjectFormState> {
+  await requireOwner();
+  const id = formData.get("id") as string;
+
+  const parsed = projectSchema.safeParse(buildData(formData));
+  if (!parsed.success) return { errors: parsed.error.flatten().fieldErrors };
+
+  const existingSlug = await prisma.project.findFirst({
+    where: { slug: parsed.data.slug, NOT: { id } },
+  });
+  if (existingSlug) {
+    return { errors: { slug: ["This slug is already in use"] } };
+  }
+
+  await prisma.project.update({
+    where: { id },
+    data: toPrismaFields(parsed.data),
+  });
+
+  revalidatePath("/studio/projects");
+  revalidatePath("/");
+  return { success: true };
+}

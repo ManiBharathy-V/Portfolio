@@ -2,7 +2,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { AddCredentialForm, DeleteButton } from "./credentials-ui";
+import { AddCredentialForm, CredentialListItem } from "./credentials-ui";
 
 export const instant = false;
 
@@ -16,13 +16,9 @@ export default async function CredentialsAdminPage() {
     <main>
       <h1>Certifications & Courses</h1>
       <AddCredentialForm />
-      <ul>
+      <ul className="mt-6 divide-y divide-line">
         {items.map((item) => (
-          <li key={item.id}>
-            <strong>{item.title}</strong> ({item.type === "CERTIFICATION" ? "Certification" : "Course"})
-            {item.issuer && <span> — {item.issuer}</span>}
-            <DeleteButton id={item.id} />
-          </li>
+          <CredentialListItem key={item.id} item={item} />
         ))}
       </ul>
     </main>

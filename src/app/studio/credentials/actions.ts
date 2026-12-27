@@ -52,3 +52,35 @@ export async function deleteCredential(formData: FormData) {
   revalidatePath("/studio/credentials");
   revalidatePath("/");
 }
+
+export async function updateCredential(
+  _prev: CredentialFormState,
+  formData: FormData
+): Promise<CredentialFormState> {
+  await requireOwner();
+
+  const id = formData.get("id") as string;
+  const parsed = credentialSchema.safeParse({
+    title: formData.get("title"),
+    type: formData.get("type"),
+    issuer: formData.get("issuer") || "",
+    issueDate: formData.get("issueDate") || "",
+    url: formData.get("url") || "",
+  });
+  if (!parsed.success) return { errors: parsed.error.flatten().fieldErrors };
+
+  await prisma.credential.update({
+    where: { id },
+    data: {
+      title: parsed.data.title,
+      type: parsed.data.type,
+      issuer: parsed.data.issuer || null,
+      issueDate: parsed.data.issueDate ? new Date(parsed.data.issueDate) : null,
+      url: parsed.data.url || null,
+    },
+  });
+
+  revalidatePath("/studio/credentials");
+  revalidatePath("/");
+  return { success: true };
+}

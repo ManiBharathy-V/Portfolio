@@ -48,3 +48,31 @@ export async function deleteContactLink(formData: FormData) {
   revalidatePath("/studio/contact-links");
   revalidatePath("/");
 }
+
+export async function updateContactLink(
+  _prev: ContactLinkFormState,
+  formData: FormData
+): Promise<ContactLinkFormState> {
+  await requireOwner();
+
+  const id = formData.get("id") as string;
+  const parsed = contactLinkSchema.safeParse({
+    label: formData.get("label"),
+    url: formData.get("url"),
+    icon: formData.get("icon") || "",
+  });
+  if (!parsed.success) return { errors: parsed.error.flatten().fieldErrors };
+
+  await prisma.contactLink.update({
+    where: { id },
+    data: {
+      label: parsed.data.label,
+      url: parsed.data.url,
+      icon: parsed.data.icon || null,
+    },
+  });
+
+  revalidatePath("/studio/contact-links");
+  revalidatePath("/");
+  return { success: true };
+}
