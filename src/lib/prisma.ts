@@ -1,6 +1,10 @@
 import { PrismaClient } from "../../generated/prisma/client";
 import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 
+console.log("DB_USER present:", !!process.env.DB_USER, "length:", process.env.DB_USER?.length);
+console.log("DB_PASSWORD present:", !!process.env.DB_PASSWORD, "length:", process.env.DB_PASSWORD?.length);
+console.log("DB_NAME present:", !!process.env.DB_NAME, "length:", process.env.DB_NAME?.length);
+
 const adapter = new PrismaMariaDb({
   host: "127.0.0.1",
   port: 3306,
